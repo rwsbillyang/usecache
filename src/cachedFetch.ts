@@ -73,15 +73,15 @@ export function defaultFetchParams<T>(url: string, onOK: (data: T) => void, data
         storageType: UseCacheConfig.defaultStorageType,
         onOK,
         onNoData: () => {
-            if (UseCacheConfig.EnableLog) console.log("defaultFetchParams: onNoData, no data from remote server")
+            if (UseCacheConfig.EnableLog) console.log(shortKey + ": defaultFetchParams: onNoData, no data from remote server")
             if (UseCacheConfig.showToast) UseCacheConfig.showToast("no data")
         },
         onKO: (code, msg) => {
-            if (UseCacheConfig.EnableLog) console.log("defaultFetchParams: onKO from remote server: code=" + code + ", msg=" + msg)
+            if (UseCacheConfig.EnableLog) console.log(shortKey + ": defaultFetchParams: onKO from remote server: code=" + code + ", msg=" + msg)
             if (UseCacheConfig.showToast) UseCacheConfig.showToast(code + ":" + msg)
         },
         onErr: (errMsg, httpResponseStatus?: number) => {
-            if (UseCacheConfig.EnableLog) console.log("httpResponseStatus=" + httpResponseStatus + ", defaultFetchParams: onErr from remote server: errMsg=" + errMsg)
+            if (UseCacheConfig.EnableLog) console.log(shortKey + ": httpResponseStatus=" + httpResponseStatus + ", defaultFetchParams: onErr from remote server: errMsg=" + errMsg)
             if (UseCacheConfig.showToast) UseCacheConfig.showToast("httpResponseStatus=" + httpResponseStatus + ": " + errMsg)
         }
     }
@@ -178,12 +178,12 @@ export const cachedFetchPromise = async <T, R>(
     if (shortKey) {
         const v = CacheStorage.getObject(shortKey, storageType)
         if (v) {
-            if (UseCacheConfig.EnableLog) console.log("cachedFetchPromise: got value from cache, shortKey=" + shortKey)
+            if (UseCacheConfig.EnableLog) console.log(shortKey + ": cachedFetchPromise: got value from cache, shortKey=" + shortKey)
             //params.onOK(v)
             const d = transfomFromBizData ? transfomFromBizData(v) : (v as R)
             return new Promise<R | undefined>((resolve: (data: R | undefined) => void, reject: (reason: FecthErrResson) => void) => resolve(d))
         } else {
-            if (UseCacheConfig.EnableLog) console.log("cachedFetchPromise: not found value from cache, shortKey=" + shortKey)
+            if (UseCacheConfig.EnableLog) console.log(shortKey + ": cachedFetchPromise: not found value from cache, shortKey=" + shortKey)
         }
     }
 
@@ -232,7 +232,7 @@ export const cachedFetchPromise = async <T, R>(
         if (showLoadingFunc) showLoadingFunc()
     }
 
-    if (UseCacheConfig.EnableLog) console.log("cachedFetchPromise: from remote server...")
+    if (UseCacheConfig.EnableLog) console.log(shortKey + ": cachedFetchPromise: from remote url=" + url)
 
     ////https://developer.mozilla.org/en-US/docs/Web/API/fetch
     //https://www.ruanyifeng.com/blog/2020/12/fetch-tutorial.html
@@ -257,7 +257,7 @@ export const cachedFetchPromise = async <T, R>(
             //const data = box.data
             const data = getDataFromBox(box)
             if (data === undefined) { //if(0)返回false if(data)判断有问题
-                if (UseCacheConfig.EnableLog) console.log("cachedFetchPromise: no data from remote server")
+                if (UseCacheConfig.EnableLog) console.log(shortKey + ": cachedFetchPromise: no data from remote url=" + url)
             } else {
                 if (shortKey) {
                     CacheStorage.saveItem(shortKey, JSON.stringify(data), storageType)
@@ -268,7 +268,7 @@ export const cachedFetchPromise = async <T, R>(
         } else {
             const code = box ? box.code : undefined
             const msg = box ? box.msg : "返回数据格式错误"
-            if (UseCacheConfig.EnableLog) console.log("cachedFetchPromise: fail from remote server: code=" + code + ",msg=" + msg)
+            if (UseCacheConfig.EnableLog) console.log(shortKey + ": cachedFetchPromise: fail from remote server: code=" + code + ",msg=" + msg + ", url=" + url)
             // 业务错误：status 记为 0（无 HTTP 错误），cachedFetch 据此路由到 onKO（业务逻辑错误回调）
             return new Promise<R | undefined>((resolve, reject) => reject({ status: 0, code: code, message: msg }));
         }

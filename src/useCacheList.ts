@@ -51,7 +51,7 @@ export function useCacheList<T, Q extends BasePageQuery>(
     //refresh用于刷新本地list数据, 如修改后返回list时，需刷新 setQuery也能达到同样效果，但往往用于从远程加载
     const [refreshCount, setRefreshCount] = useState(0) //修改将触发useEffect中的加载数据
 
-    if (UseCacheConfig.EnableLog) console.log("call useCacheList, wholeUrl: " + wholeUrl + ", current list.length: " + list.length)
+    if (UseCacheConfig.EnableLog) console.log(shortKey + ": call useCacheList, wholeUrl: " + wholeUrl + ", current list.length: " + list.length)
 
     //加载数据时的配置，渲染后它们得到修改，下次渲染时使用他们的最新值
     const { current } = useRef({
@@ -71,7 +71,7 @@ export function useCacheList<T, Q extends BasePageQuery>(
     //调用它，若参数变化，将重新加载数据，往往是远程数据
     const setQuery = useCallback((query?: Q) => {
         if (UseCacheConfig.EnableLog)
-            console.log("setQuery: " + JSON.stringify(query))
+            console.log(shortKey + ": setQuery: " + JSON.stringify(query))
         setWholeUrl(url + query2Params(query))
     }, [url])
 
@@ -104,7 +104,7 @@ export function useCacheList<T, Q extends BasePageQuery>(
                     setLoadMoreState(newState)
                     if (shortKey) saveLoadMoreState(shortKey, newState)
                 }
-                if (UseCacheConfig.EnableLog) console.log("return from remote server: list.length: " + data.length)
+                if (UseCacheConfig.EnableLog) console.log(shortKey + ": return from remote server: list.length: " + data.length)
                
             },
             onKO: (code, msg) => {
@@ -115,7 +115,7 @@ export function useCacheList<T, Q extends BasePageQuery>(
                     if (shortKey) saveLoadMoreState(shortKey, false)
                 }
                 setErrMsg(code + ": " + msg)
-                if (UseCacheConfig.EnableLog) console.log("remote server return err code=" + code + ", msg=" + msg)
+                if (UseCacheConfig.EnableLog) console.log(shortKey + ": remote server return err code=" + code + ", msg=" + msg)
             },
             onNoData: () => {
                 //setIsLoading(false) //done in onDone
@@ -125,7 +125,7 @@ export function useCacheList<T, Q extends BasePageQuery>(
                     setLoadMoreState(false)
                     if (shortKey) saveLoadMoreState(shortKey, false)
                 }
-                if (UseCacheConfig.EnableLog) console.log("return from remote server: no data")
+                if (UseCacheConfig.EnableLog) console.log(shortKey + ": return from remote server: no data")
             },
             onErr: (errMsg) => {
                 //setIsLoading(false) //done in onDone
@@ -140,7 +140,7 @@ export function useCacheList<T, Q extends BasePageQuery>(
 
                 setIsLoadMore(false)//恢复普通状态，每次loadMore时再设置
 
-                if (UseCacheConfig.EnableLog) console.log("useCacheList exception from remote server: ", errMsg)
+                if (UseCacheConfig.EnableLog) console.log(shortKey + ": useCacheList exception from remote server: ", errMsg)
             },
             transformDataBoxFromResponseJson: transformDataBoxFromResponseJson
         }), [storageType, needLoadMore, shortKey, transformDataBoxFromResponseJson])
@@ -152,28 +152,28 @@ export function useCacheList<T, Q extends BasePageQuery>(
         if (current.useCache && shortKey) {
             const v = CacheStorage.getObject(shortKey, storageType)
             if (v) {
-                if (UseCacheConfig.EnableLog) console.log("fetch from local cache, shortKey:" + shortKey + ", list.length: " + v.length)
+                if (UseCacheConfig.EnableLog) console.log(shortKey + ": fetch from local cache, shortKey:" + shortKey + ", list.length: " + v.length)
                 setList(v)
                 setIsLoading(false)
                 if (v.length >= current.pageSize) { 
-                    if (UseCacheConfig.EnableLog) console.log("get list size > pageSize, set loadMore cached state")
+                    if (UseCacheConfig.EnableLog) console.log(shortKey + ": get list size > pageSize, set loadMore cached state")
                     setLoadMoreState(getLoadMoreState(shortKey)) //从缓存加载了数据，也对应加载其loadMore状态
                 } else {
                     setLoadMoreState(false)
                 }
             } else {
-                if (UseCacheConfig.EnableLog) console.log("no local cache, try from remote...")
+                if (UseCacheConfig.EnableLog) console.log(shortKey + ": no local cache, try from remote...")
                 if(wholeUrl)
                     fetchFromRemote(current.isLoadMore, current.pageSize, wholeUrl)//无缓存时从远程加载
                 else
-                if (UseCacheConfig.EnableLog)  console.log("wholeUrl is not set, setQuery firstly")
+                    if (UseCacheConfig.EnableLog) console.log(shortKey + ": wholeUrl is not set, setQuery firstly")
             }
         } else {
-            if (UseCacheConfig.EnableLog) console.log("useCache=false or no cacheKey, try from remote...")
+            if (UseCacheConfig.EnableLog) console.log(shortKey + ": useCache=false or no cacheKey, try from remote...")
             if(wholeUrl)
                 fetchFromRemote(current.isLoadMore, current.pageSize, wholeUrl)
             else
-                console.log("wholeUrl is not set, setQuery firstly")
+                console.log(shortKey + ": wholeUrl is not set, setQuery firstly")
         }
 
     }, [wholeUrl, refreshCount])//变化导致重新加载 
