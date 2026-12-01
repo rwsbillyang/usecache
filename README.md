@@ -98,6 +98,40 @@ We can:
 
 
 
+### Cache refresh signal
+
+`dispatchCacheRefresh` / `useCacheRefresh` provide a UI-library-independent way to
+notify cached lists that a resource changed. The key is usually the list API URL.
+Payload metadata is optional, so any app can use it without `easy-antd-pro`.
+
+```typescript
+export interface CacheRefreshPayload {
+  cacheKey?: string
+  action?: string
+  idKey?: string
+  record?: unknown
+  id?: string | number
+}
+
+dispatchCacheRefresh(key: string, payload?: CacheRefreshPayload): void
+useCacheRefresh(key: string, listener: (payload: CacheRefreshPayload) => void): void
+subscribeCacheRefresh(key: string, listener: CacheRefreshListener): () => void
+```
+
+Example:
+
+```typescript
+// after saving a record
+dispatchCacheRefresh('/api/list/project', { cacheKey: 'project:recent', action: 'add', record })
+
+// in a component
+useCacheRefresh('/api/list/project', ({ cacheKey, action }) => {
+  if (cacheKey === 'project:recent') refreshFromCache()
+  else reloadFromRemote()
+})
+```
+
+
 ### Non-hook edition
 
 If not use react hook, we can use non-react-hook edition
